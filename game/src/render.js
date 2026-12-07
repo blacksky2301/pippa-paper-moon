@@ -57,8 +57,8 @@ export function slotRects() {
 
 export const hintRect = { x: 1052, y: 8, w: 104, h: 32 };
 export const muteRect = { x: 1166, y: 8, w: 96, h: 32 };
-export const playRect = { x: 490, y: 470, w: 300, h: 68 };
-export const againRect = { x: 490, y: 458, w: 300, h: 60 };
+export const playRect = { x: 470, y: 488, w: 340, h: 64 };
+export const againRect = { x: 470, y: 458, w: 340, h: 60 };
 
 // ---------- sky and town layers ----------
 
@@ -67,7 +67,7 @@ function paintSky(ctx, dawn, moonUp) {
   if (dawn > 0.6) {
     g.addColorStop(0, '#3a4470'); g.addColorStop(0.55, '#8a6a7d'); g.addColorStop(1, '#e8a06a');
   } else {
-    g.addColorStop(0, '#141b3d'); g.addColorStop(0.55, '#1d2c55'); g.addColorStop(1, '#27506b');
+    g.addColorStop(0, '#232a5e'); g.addColorStop(0.5, '#3d3a72'); g.addColorStop(0.82, '#7a5a7d'); g.addColorStop(1, '#c97e5a');
   }
   ctx.fillStyle = g;
   ctx.fillRect(0, TOP, W, STRIP - TOP);
@@ -381,9 +381,9 @@ function paintDock(ctx, state, t) {
     const bobY = Math.sin(t * 1.6) * 4;
     glow(ctx, 1026, 500 + bobY, 210, 'rgba(255,214,140,0.6)', 0.85);
     ctx.save();
-    ctx.translate(1026, 492 + bobY);
-    ctx.scale(1, 0.52);
-    drawPaperMoon(ctx, 0, 0, 96, 0.35);
+    ctx.translate(1026, 474 + bobY);
+    ctx.scale(1, 0.72);
+    drawPaperMoon(ctx, 0, 0, 92, 0.35);
     ctx.restore();
     ctx.strokeStyle = 'rgba(249,231,189,0.65)';
     ctx.lineWidth = 2.5;
@@ -940,7 +940,14 @@ function paintStrip(ctx, state, hoverVerb, hoverSlot) {
     ctx.strokeStyle = selected ? AMBER : 'rgba(246,234,210,0.35)';
     ctx.lineWidth = selected ? 3.4 : 1.6;
     rr(ctx, slot.x, slot.y, slot.w, slot.h, 11); ctx.stroke();
-    if (item) drawItemIcon(ctx, item, slot.x + slot.w / 2, slot.y + slot.h / 2 + 2, 0.92);
+    if (item) {
+      drawItemIcon(ctx, item, slot.x + slot.w / 2, slot.y + 26, 0.76);
+      const short = { matches: 'Matches', crane: 'Crane', pole: 'Pole', moon: 'Paper moon', oil: 'Lamp oil', string: 'String', frame: 'Frame', kite: 'Kite', moonKite: 'Moon-kite' }[item] || ITEMS[item].name;
+      ctx.fillStyle = 'rgba(246,234,210,0.92)';
+      ctx.font = 'bold 12.5px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(short, slot.x + slot.w / 2, slot.y + slot.h - 7);
+    }
   }
   // selected / hovered item name
   const named = state.selectedItem || (hoverSlot !== null && hoverSlot !== undefined ? state.inventory[hoverSlot] : null);
@@ -990,36 +997,52 @@ function paintHover(ctx, view) {
 // ---------- cover and ending ----------
 
 function paintCover(ctx, t) {
-  ctx.fillStyle = 'rgba(10,13,32,0.42)';
+  // Gameplay-first cover: the real dock scene stays bright and labelled
+  // (objective + hotspot pills), title sits in the sky, one PLAY button.
+  ctx.fillStyle = 'rgba(10,13,32,0.14)';
   ctx.fillRect(0, TOP, W, STRIP - TOP);
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(246,234,210,0.9)';
-  ctx.font = 'bold 21px Georgia, serif';
-  ctx.fillText('A POINT-AND-CLICK NIGHT IN THREE SCENES', W / 2, 128);
-  ctx.fillStyle = CREAM;
-  ctx.font = 'bold 86px Georgia, serif';
+  ctx.fillStyle = 'rgba(246,234,210,0.95)';
+  ctx.font = 'bold 20px Georgia, serif';
+  ctx.fillText('A POINT-AND-CLICK NIGHT IN THREE SCENES', W / 2, 102);
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
-  ctx.shadowBlur = 18;
-  ctx.fillText('Pippa and the', W / 2, 216);
-  ctx.fillStyle = '#ffd98a';
-  ctx.fillText('Paper Moon', W / 2, 304);
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = CREAM;
+  ctx.font = 'bold 66px Georgia, serif';
+  ctx.fillText('Pippa and the Paper Moon', W / 2, 168);
   ctx.shadowBlur = 0;
   ctx.fillStyle = CREAM;
-  ctx.font = '24px Georgia, serif';
-  ctx.fillText('The moon fell in the canal. Fish it out, rig it on a kite,', W / 2, 358);
-  ctx.fillText('and fly it home before dawn — click a verb, click a thing.', W / 2, 392);
-  // verb demo chips: the mechanic, readable at thumbnail size
-  const chips = ['Look at', 'Take', 'Use', 'Talk to', 'Combine'];
+  ctx.font = '23px Georgia, serif';
+  ctx.fillText('The moon fell in the canal. Fish it out, rig it on a kite,', W / 2, 210);
+  ctx.fillText('and fly it home before dawn — click a verb, click a thing.', W / 2, 242);
+  // objective pill, the same promise the strip makes in play
   ctx.font = 'bold 19px Georgia, serif';
-  chips.forEach((chip, i) => {
-    const x = W / 2 - 330 + i * 136;
-    ctx.fillStyle = i === 2 ? AMBER : 'rgba(12,16,38,0.85)';
-    rr(ctx, x, 416, 122, 40, 11); ctx.fill();
-    ctx.strokeStyle = 'rgba(246,234,210,0.6)'; ctx.lineWidth = 1.8;
-    rr(ctx, x, 416, 122, 40, 11); ctx.stroke();
-    ctx.fillStyle = i === 2 ? INK : CREAM;
-    ctx.fillText(chip, x + 61, 443);
-  });
+  const obj = 'OBJECTIVE · Fish the paper moon out of the canal';
+  const ow = ctx.measureText(obj).width + 44;
+  ctx.fillStyle = 'rgba(12,16,38,0.88)';
+  rr(ctx, W / 2 - ow / 2, 262, ow, 40, 12); ctx.fill();
+  ctx.strokeStyle = AMBER; ctx.lineWidth = 2;
+  rr(ctx, W / 2 - ow / 2, 262, ow, 40, 12); ctx.stroke();
+  ctx.fillStyle = '#ffd98a';
+  ctx.fillText(obj, W / 2, 289);
+  // labelled hotspots on the living scene: the mechanic, visible at once
+  const labels = [
+    ['Take the bamboo pole', 168, 330],
+    ['Talk to Miso', 721, 372],
+    ['Take the fallen paper moon', 1026, 408],
+  ];
+  ctx.font = 'bold 18px Georgia, serif';
+  for (const [text, cx, cy] of labels) {
+    const tw = ctx.measureText(text).width + 30;
+    ctx.fillStyle = 'rgba(12,16,38,0.9)';
+    rr(ctx, cx - tw / 2, cy - 20, tw, 38, 11); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,217,138,0.9)'; ctx.lineWidth = 2;
+    rr(ctx, cx - tw / 2, cy - 20, tw, 38, 11); ctx.stroke();
+    ctx.fillStyle = CREAM;
+    ctx.fillText(text, cx, cy + 6);
+    ctx.fillStyle = AMBER;
+    ctx.beginPath(); ctx.arc(cx, cy + 30, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
   const pulse = 1 + Math.sin(t * 3.2) * 0.02;
   ctx.save();
   ctx.translate(W / 2, playRect.y + playRect.h / 2);
@@ -1029,8 +1052,8 @@ function paintCover(ctx, t) {
   ctx.strokeStyle = '#fff3cf'; ctx.lineWidth = 3;
   rr(ctx, -playRect.w / 2, -playRect.h / 2, playRect.w, playRect.h, 16); ctx.stroke();
   ctx.fillStyle = '#fff8ea';
-  ctx.font = 'bold 30px Georgia, serif';
-  ctx.fillText('▶  START THE NIGHT', 0, 11);
+  ctx.font = 'bold 28px Georgia, serif';
+  ctx.fillText('▶  START THE NIGHT', 0, 10);
   ctx.restore();
   ctx.textAlign = 'left';
 }
@@ -1081,7 +1104,7 @@ function paintEnding(ctx, state) {
   ctx.strokeStyle = '#fff3cf'; ctx.lineWidth = 3;
   rr(ctx, againRect.x, againRect.y, againRect.w, againRect.h, 15); ctx.stroke();
   ctx.fillStyle = '#fff8ea';
-  ctx.font = 'bold 26px Georgia, serif';
+  ctx.font = 'bold 24px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText('↻  PLAY ANOTHER NIGHT', W / 2, againRect.y + 39);
   ctx.textAlign = 'left';
@@ -1102,7 +1125,10 @@ export function drawGame(ctx, view) {
   ctx.restore();
   // Pippa stands in scene space; her feet line is scene y + TOP.
   drawPippa(ctx, pippa.x, TOP + pippa.y, pippa.facing, pippa.walkPhase, pippa.walking, t);
-  if (state.phase === 'title') paintCover(ctx, t);
+  if (state.phase === 'title') {
+    paintCover(ctx, t);
+    drawPippa(ctx, pippa.x, TOP + pippa.y, pippa.facing, pippa.walkPhase, pippa.walking, t);
+  }
   if (state.phase === 'lost' || (state.phase === 'won' && (launch === null || launch === undefined || launch >= 1))) paintEnding(ctx, state);
   paintHover(ctx, view);
   paintDialogue(ctx, dialogue);

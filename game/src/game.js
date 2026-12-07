@@ -241,7 +241,7 @@ function frame(now) {
 function stageShot(name) {
   restart(false);
   if (name === 'cover') {
-    pippa.x = 212;
+    pippa.x = 428; // foreground, clear of the crate and the PLAY button
     return;
   }
   state.phase = 'play';
